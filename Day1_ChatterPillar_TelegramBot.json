@@ -1,0 +1,413 @@
+{
+  "name": "Day-1: Telegram Chat Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 5
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1504,
+        112
+      ],
+      "id": "90aa96b0-8807-44f7-a6fe-aeed5200d0d5",
+      "name": "Schedule Trigger",
+      "notes": "5AM Motivation\n"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": false
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1504,
+        -80
+      ],
+      "id": "07887972-7d35-4776-99e1-1e15b64ae83e",
+      "name": "Telegram Trigger",
+      "webhookId": "1f13aea3-e682-467e-b3fb-bb3c179de263",
+      "credentials": {
+        "telegramApi": {
+          "id": "QBsbPZCvyoxkGRfx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4a6004cc-de65-4143-ab0d-0984a1fcbda4",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "motivateme",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1280,
+        -528
+      ],
+      "id": "4e7b7b28-bd28-43f0-9a23-e77f5a73f79d",
+      "name": "If: Message : \"motivateme\""
+    },
+    {
+      "parameters": {
+        "url": "https://zenquotes.io/api/random",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1056,
+        -224
+      ],
+      "id": "04dd8f0f-2c95-4b9b-94ee-22f659774f13",
+      "name": "Get Quotes - From Website"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "={{ $json[\"a\"].toLowerCase() === \"unknown\" ? $json[\"q\"] : $json[\"q\"] + \" — \" + $json[\"a\"] }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        -224
+      ],
+      "id": "7b69ddcc-3222-4d3f-8946-e0281110d450",
+      "name": "Send Final Message with Quotes",
+      "webhookId": "3fe05aa3-2b02-426c-b744-5e90158dcc32",
+      "credentials": {
+        "telegramApi": {
+          "id": "QBsbPZCvyoxkGRfx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9dd56be8-466e-4cfe-b179-42d761f5f19a",
+              "leftValue": "={{$json.message.text}}",
+              "rightValue": "Hello",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1056,
+        -672
+      ],
+      "id": "1be6dfff-79f9-4133-9685-296c947700e1",
+      "name": "If: Message: Hello"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Welcome {{ $json.message.chat.first_name}} 👋\nHow are you feeling today?",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -768,
+        -816
+      ],
+      "id": "52e036c2-58e9-4162-b683-1eed8ce32a5b",
+      "name": "Send a Welcome Message!",
+      "webhookId": "6be13855-2bcf-4704-b34f-1d311e20223e",
+      "credentials": {
+        "telegramApi": {
+          "id": "QBsbPZCvyoxkGRfx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -480,
+        -528
+      ],
+      "id": "a933722c-6d08-4e83-8bed-297109f13379",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}\n\n\n",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        -528
+      ],
+      "id": "12033267-1b03-4e76-ad4f-8333ce29d225",
+      "name": "Send a text message",
+      "webhookId": "9d67c733-4371-4d5e-8325-28ab6fabaf3d",
+      "credentials": {
+        "telegramApi": {
+          "id": "QBsbPZCvyoxkGRfx",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -832,
+        -624
+      ],
+      "id": "281c7eeb-b5ce-41b8-860d-8938983f1058",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -928,
+        -464
+      ],
+      "id": "627617df-1070-49fc-b498-d687ec382c1f",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ZmaQrlAw5KNhsr3o",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -768,
+        -224
+      ],
+      "id": "65ce834d-cc90-4a79-ba66-c035bf77ccb4",
+      "name": "Merge_junc"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Quotes - From Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If: Message : \"motivateme\"",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge_junc",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If: Message : \"motivateme\"": {
+      "main": [
+        [
+          {
+            "node": "Get Quotes - From Website",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If: Message: Hello",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Quotes - From Website": {
+      "main": [
+        [
+          {
+            "node": "Merge_junc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Message: Hello": {
+      "main": [
+        [
+          {
+            "node": "Send a Welcome Message!",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a Welcome Message!": {
+      "main": [
+        []
+      ]
+    },
+    "Send Final Message with Quotes": {
+      "main": [
+        []
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge_junc": {
+      "main": [
+        [
+          {
+            "node": "Send Final Message with Quotes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "16abf641-27d0-4623-86cc-b4d20cc7543f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "304882fc264e8e0d6c11fb48e3c5867a8b22ec08937c434f2730d897af144c9b"
+  },
+  "id": "wNSvmWkOCum1muDb",
+  "tags": []
+}
